@@ -1,0 +1,848 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict Taxvxfcgeel1URZa5NQkEqwof091MIW07wLE9EPBm9ZSAXehiBVb9RrVeki6h6G
+
+-- Dumped from database version 15.17
+-- Dumped by pg_dump version 15.17
+
+-- Started on 2026-04-23 10:28:38
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- TOC entry 4 (class 2615 OID 2200)
+-- Name: public; Type: SCHEMA; Schema: -; Owner: pg_database_owner
+--
+
+CREATE SCHEMA public;
+
+
+ALTER SCHEMA public OWNER TO pg_database_owner;
+
+--
+-- TOC entry 3391 (class 0 OID 0)
+-- Dependencies: 4
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: pg_database_owner
+--
+
+COMMENT ON SCHEMA public IS 'standard public schema';
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 221 (class 1259 OID 16435)
+-- Name: ciudadanos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ciudadanos (
+    id integer NOT NULL,
+    numero_documento character varying(20) NOT NULL,
+    nombres character varying(80) NOT NULL,
+    apellidos character varying(80) NOT NULL,
+    fecha_nacimiento date NOT NULL,
+    vereda_barrio character varying(80) NOT NULL,
+    telefono character varying(20),
+    correo character varying(100),
+    fecha_registro timestamp without time zone DEFAULT now(),
+    id_mesa integer
+);
+
+
+ALTER TABLE public.ciudadanos OWNER TO postgres;
+
+--
+-- TOC entry 220 (class 1259 OID 16434)
+-- Name: ciudadanos_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.ciudadanos_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 0
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.ciudadanos_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3392 (class 0 OID 0)
+-- Dependencies: 220
+-- Name: ciudadanos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.ciudadanos_id_seq OWNED BY public.ciudadanos.id;
+
+
+--
+-- TOC entry 215 (class 1259 OID 16400)
+-- Name: ciudades; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ciudades (
+    id integer NOT NULL,
+    nombre character varying(80) NOT NULL,
+    codigo_dane character varying(10),
+    id_departamento integer
+);
+
+
+ALTER TABLE public.ciudades OWNER TO postgres;
+
+--
+-- TOC entry 214 (class 1259 OID 16399)
+-- Name: ciudades_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.ciudades_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.ciudades_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3393 (class 0 OID 0)
+-- Dependencies: 214
+-- Name: ciudades_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.ciudades_id_seq OWNED BY public.ciudades.id;
+
+
+--
+-- TOC entry 225 (class 1259 OID 16466)
+-- Name: departamentos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.departamentos (
+    id integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    codigo_dane character varying(2) NOT NULL
+);
+
+
+ALTER TABLE public.departamentos OWNER TO postgres;
+
+--
+-- TOC entry 224 (class 1259 OID 16465)
+-- Name: departamentos_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.departamentos_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.departamentos_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3394 (class 0 OID 0)
+-- Dependencies: 224
+-- Name: departamentos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.departamentos_id_seq OWNED BY public.departamentos.id;
+
+
+--
+-- TOC entry 223 (class 1259 OID 16450)
+-- Name: documentos_expedidos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.documentos_expedidos (
+    id integer NOT NULL,
+    id_ciudadano integer,
+    tipo_documento character varying(50) NOT NULL,
+    numero_serie character varying(30) NOT NULL,
+    fecha_expedicion date NOT NULL,
+    fecha_vencimiento date,
+    estado character varying(20) DEFAULT 'vigente'::character varying,
+    observaciones character varying(300)
+);
+
+
+ALTER TABLE public.documentos_expedidos OWNER TO postgres;
+
+--
+-- TOC entry 222 (class 1259 OID 16449)
+-- Name: documentos_expedidos_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.documentos_expedidos_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 0
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.documentos_expedidos_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3395 (class 0 OID 0)
+-- Dependencies: 222
+-- Name: documentos_expedidos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.documentos_expedidos_id_seq OWNED BY public.documentos_expedidos.id;
+
+
+--
+-- TOC entry 219 (class 1259 OID 16422)
+-- Name: mesas_votacion; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.mesas_votacion (
+    id integer NOT NULL,
+    id_zona integer,
+    numero_mesa integer NOT NULL,
+    capacidad integer DEFAULT 200
+);
+
+
+ALTER TABLE public.mesas_votacion OWNER TO postgres;
+
+--
+-- TOC entry 218 (class 1259 OID 16421)
+-- Name: mesas_votacion_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.mesas_votacion_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 0
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.mesas_votacion_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3396 (class 0 OID 0)
+-- Dependencies: 218
+-- Name: mesas_votacion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.mesas_votacion_id_seq OWNED BY public.mesas_votacion.id;
+
+
+--
+-- TOC entry 217 (class 1259 OID 16410)
+-- Name: zonas_votacion; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.zonas_votacion (
+    id integer NOT NULL,
+    id_ciudad integer,
+    nombre_zona character varying(80) NOT NULL,
+    puesto_votacion character varying(120) NOT NULL,
+    direccion character varying(150) NOT NULL
+);
+
+
+ALTER TABLE public.zonas_votacion OWNER TO postgres;
+
+--
+-- TOC entry 216 (class 1259 OID 16409)
+-- Name: zonas_votacion_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.zonas_votacion_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 0
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.zonas_votacion_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3397 (class 0 OID 0)
+-- Dependencies: 216
+-- Name: zonas_votacion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.zonas_votacion_id_seq OWNED BY public.zonas_votacion.id;
+
+
+--
+-- TOC entry 3202 (class 2604 OID 16438)
+-- Name: ciudadanos id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos ALTER COLUMN id SET DEFAULT nextval('public.ciudadanos_id_seq'::regclass);
+
+
+--
+-- TOC entry 3198 (class 2604 OID 16403)
+-- Name: ciudades id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudades ALTER COLUMN id SET DEFAULT nextval('public.ciudades_id_seq'::regclass);
+
+
+--
+-- TOC entry 3206 (class 2604 OID 16469)
+-- Name: departamentos id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.departamentos ALTER COLUMN id SET DEFAULT nextval('public.departamentos_id_seq'::regclass);
+
+
+--
+-- TOC entry 3204 (class 2604 OID 16453)
+-- Name: documentos_expedidos id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.documentos_expedidos ALTER COLUMN id SET DEFAULT nextval('public.documentos_expedidos_id_seq'::regclass);
+
+
+--
+-- TOC entry 3200 (class 2604 OID 16425)
+-- Name: mesas_votacion id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.mesas_votacion ALTER COLUMN id SET DEFAULT nextval('public.mesas_votacion_id_seq'::regclass);
+
+
+--
+-- TOC entry 3199 (class 2604 OID 16413)
+-- Name: zonas_votacion id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.zonas_votacion ALTER COLUMN id SET DEFAULT nextval('public.zonas_votacion_id_seq'::regclass);
+
+
+--
+-- TOC entry 3381 (class 0 OID 16435)
+-- Dependencies: 221
+-- Data for Name: ciudadanos; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.ciudadanos (id, numero_documento, nombres, apellidos, fecha_nacimiento, vereda_barrio, telefono, correo, fecha_registro, id_mesa) FROM stdin;
+2	105002	Mariana	Pérez	2000-11-19	Rosario	3131913332	mariana.pérez2@gmail.com	2026-04-21 08:14:51.713168	2
+3	105003	Santiago	Jiménez	2000-11-19	Sauces	3221091590	santiago.jiménez3@gmail.com	2026-04-21 08:14:51.713168	3
+4	105004	Antonella	Hernández	2000-11-19	Villa del Sol	3142528327	antonella.hernández4@yahoo.es	2026-04-21 08:14:51.713168	4
+5	105005	Sebastián	Vargas	2000-11-19	Santa Isabel	3181403572	sebastián.vargas5@yahoo.es	2026-04-21 08:14:51.713168	5
+6	105006	Andrés	Sánchez	2000-11-19	Simon Bolivar	3178604273	andrés.sánchez6@outlook.com	2026-04-21 08:14:51.713168	6
+7	105007	Sebastián	Jiménez	2000-11-19	Boyacá	3134467902	sebastián.jiménez7@gmail.com	2026-04-21 08:14:51.713168	7
+8	105008	Santiago	López	2000-11-19	Boyacá	3107032982	santiago.lópez8@gmail.com	2026-04-21 08:14:51.713168	8
+9	105009	Valeria	López	2000-11-19	Villa del Sol	3266329516	valeria.lópez9@icloud.com	2026-04-21 08:14:51.713168	9
+10	105010	Nicolás	Torres	2000-11-19	Camilo Torres	3214312298	nicolás.torres10@outlook.com	2026-04-21 08:14:51.713168	10
+11	105011	Gabriela	Castro	2000-11-19	Libertador	3242539909	gabriela.castro11@outlook.com	2026-04-21 08:14:51.713168	11
+12	105012	Julian	García	2000-11-19	Boyacá	3189326594	julian.garcía12@icloud.com	2026-04-21 08:14:51.713168	12
+1	105001	Paola	Vargas	2000-11-19	Boyacá	3145139525	paola.vargas1@icloud.com	2026-04-21 08:14:51.713168	51
+13	105013	Santiago	López	2000-11-19	Camilo Torres	3171184527	santiago.lópez13@hotmail.com	2026-04-21 08:14:51.713168	13
+14	105014	Sebastián	Gómez	2000-11-19	Santa Isabel	3102715159	sebastián.gómez14@outlook.com	2026-04-21 08:14:51.713168	14
+15	105015	Paola	Vargas	2000-11-19	Valdez Tavera	3266802793	paola.vargas15@hotmail.com	2026-04-21 08:14:51.713168	15
+16	105016	Diego	Rodríguez	2000-11-19	Santa Isabel	3148940515	diego.rodríguez16@yahoo.es	2026-04-21 08:14:51.713168	16
+17	105017	Sofia	Castro	2000-11-19	Rosario	3163554577	sofia.castro17@hotmail.com	2026-04-21 08:14:51.713168	17
+18	105018	Daniel	Díaz	2000-11-19	Libertador	3252742841	daniel.díaz18@yahoo.es	2026-04-21 08:14:51.713168	18
+19	105019	Daniel	Alvarez	2000-11-19	Rosario	3191060391	daniel.alvarez19@icloud.com	2026-04-21 08:14:51.713168	19
+20	105020	Luciana	Alvarez	2000-11-19	La Esperanza	3261524669	luciana.alvarez20@icloud.com	2026-04-21 08:14:51.713168	20
+21	105021	Sofia	Gómez	2000-11-19	Libertador	3264926926	sofia.gómez21@outlook.com	2026-04-21 08:14:51.713168	21
+22	105022	Sofia	Torres	2000-11-19	Boyacá	3239996077	sofia.torres22@hotmail.com	2026-04-21 08:14:51.713168	22
+23	105023	Andrés	Martínez	2000-11-19	Santa Isabel	3285488289	andrés.martínez23@outlook.com	2026-04-21 08:14:51.713168	23
+24	105024	Sebastián	Pérez	2000-11-19	La Pradera	3227944545	sebastián.pérez24@hotmail.com	2026-04-21 08:14:51.713168	24
+25	105025	Sebastián	López	2000-11-19	Rosario	3262410317	sebastián.lópez25@hotmail.com	2026-04-21 08:14:51.713168	25
+26	105026	Daniel	Ortiz	2000-11-19	El Laguito	3183461416	daniel.ortiz26@gmail.com	2026-04-21 08:14:51.713168	26
+27	105027	Gabriela	Díaz	2000-11-19	La Pradera	3173405426	gabriela.díaz27@hotmail.com	2026-04-21 08:14:51.713168	27
+28	105028	Luciana	Gómez	2000-11-19	El Carmen	3285656564	luciana.gómez28@outlook.com	2026-04-21 08:14:51.713168	28
+29	105029	Mariana	Ruiz	2000-11-19	La Pradera	3257904030	mariana.ruiz29@icloud.com	2026-04-21 08:14:51.713168	29
+30	105030	Nicolás	Hernández	2000-11-19	San José	3287700365	nicolás.hernández30@yahoo.es	2026-04-21 08:14:51.713168	30
+31	105031	Antonella	González	2000-11-19	La Esperanza	3241165289	antonella.gonzález31@hotmail.com	2026-04-21 08:14:51.713168	31
+32	105032	Mateo	Rojas	2000-11-19	Libertador	3181207747	mateo.rojas32@gmail.com	2026-04-21 08:14:51.713168	32
+33	105033	Mateo	Hernández	2000-11-19	Magdalena	3157333349	mateo.hernández33@yahoo.es	2026-04-21 08:14:51.713168	33
+34	105034	Diego	Sánchez	2000-11-19	Valdez Tavera	3296035123	diego.sánchez34@outlook.com	2026-04-21 08:14:51.713168	34
+35	105035	Valentina	Rojas	2000-11-19	Libertador	3107337790	valentina.rojas35@hotmail.com	2026-04-21 08:14:51.713168	35
+36	105036	Gabriela	Alvarez	2000-11-19	La Esperanza	3295197281	gabriela.alvarez36@hotmail.com	2026-04-21 08:14:51.713168	36
+37	105037	Paola	Jiménez	2000-11-19	La Esperanza	3257849865	paola.jiménez37@hotmail.com	2026-04-21 08:14:51.713168	37
+38	105038	Isabella	López	2000-11-19	Rosario	3202562939	isabella.lópez38@gmail.com	2026-04-21 08:14:51.713168	38
+39	105039	Samuel	García	2000-11-19	Santa Isabel	3241376873	samuel.garcía39@yahoo.es	2026-04-21 08:14:51.713168	39
+40	105040	Sebastián	Gómez	2000-11-19	Libertador	3194042481	sebastián.gómez40@gmail.com	2026-04-21 08:14:51.713168	40
+41	105041	Camila	Díaz	2000-11-19	El Carmen	3157511415	camila.díaz41@outlook.com	2026-04-21 08:14:51.713168	41
+42	105042	Santiago	Castro	2000-11-19	San José	3116323630	santiago.castro42@icloud.com	2026-04-21 08:14:51.713168	42
+43	105043	Sofia	García	2000-11-19	Magdalena	3189647714	sofia.garcía43@yahoo.es	2026-04-21 08:14:51.713168	43
+44	105044	Paola	Torres	2000-11-19	Boyacá	3104304385	paola.torres44@icloud.com	2026-04-21 08:14:51.713168	44
+45	105045	Daniel	Díaz	2000-11-19	Villa del Sol	3215010171	daniel.díaz45@hotmail.com	2026-04-21 08:14:51.713168	45
+46	105046	Nicolás	Gómez	2000-11-19	La Pradera	3248599071	nicolás.gómez46@icloud.com	2026-04-21 08:14:51.713168	46
+47	105047	Antonella	Rodríguez	2000-11-19	Magdalena	3286690055	antonella.rodríguez47@gmail.com	2026-04-21 08:14:51.713168	47
+48	105048	Samuel	Díaz	2000-11-19	Boyacá	3134592199	samuel.díaz48@outlook.com	2026-04-21 08:14:51.713168	48
+49	105049	Julian	Díaz	2000-11-19	La Pradera	3241538508	julian.díaz49@yahoo.es	2026-04-21 08:14:51.713168	49
+50	105050	Sofia	González	2000-11-19	La Esperanza	3162756245	sofia.gonzález50@outlook.com	2026-04-21 08:14:51.713168	50
+51	1052839389	Joan Santiago	Becerra Santa	2006-11-19	Trinidad	3212796504	Santiago603m@gmail.com	2026-04-22 06:28:00.672711	13
+52	12345	Paola	Vargas	2007-11-19	Boyacá	3145139525	paola@gmail.com	2026-04-23 08:20:55.150971	45
+\.
+
+
+--
+-- TOC entry 3375 (class 0 OID 16400)
+-- Dependencies: 215
+-- Data for Name: ciudades; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.ciudades (id, nombre, codigo_dane, id_departamento) FROM stdin;
+2	Duitama	15238	7
+3	Sogamoso	15759	7
+4	Nobsa	15469	7
+5	Paipa	15516	7
+6	Bogotá	11001	5
+7	Medellín	05001	2
+8	Cali	76001	31
+9	Barranquilla	08001	4
+10	Bucaramanga	68001	28
+11	Belen	123456	7
+1	Tunja	15001	7
+12	Cajica	56789	15
+\.
+
+
+--
+-- TOC entry 3385 (class 0 OID 16466)
+-- Dependencies: 225
+-- Data for Name: departamentos; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.departamentos (id, nombre, codigo_dane) FROM stdin;
+1	Amazonas	91
+2	Antioquia	05
+3	Arauca	81
+4	Atlántico	08
+5	Bogotá D.C.	11
+6	Bolívar	13
+7	Boyacá	15
+8	Caldas	17
+9	Caquetá	18
+10	Casanare	85
+11	Cauca	19
+12	Cesar	20
+13	Chocó	27
+14	Córdoba	23
+15	Cundinamarca	25
+16	Guainía	94
+17	Guaviare	95
+18	Huila	41
+19	La Guajira	44
+20	Magdalena	47
+21	Meta	50
+22	Nariño	52
+23	Norte de Santander	54
+24	Putumayo	86
+25	Quindío	63
+26	Risaralda	66
+27	San Andrés y Providencia	88
+28	Santander	68
+29	Sucre	70
+30	Tolima	73
+31	Valle del Cauca	76
+32	Vaupés	97
+33	Vichada	99
+\.
+
+
+--
+-- TOC entry 3383 (class 0 OID 16450)
+-- Dependencies: 223
+-- Data for Name: documentos_expedidos; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.documentos_expedidos (id, id_ciudadano, tipo_documento, numero_serie, fecha_expedicion, fecha_vencimiento, estado, observaciones) FROM stdin;
+1	1	Cédula de Ciudadanía	SERIE-5001	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+2	2	Cédula de Ciudadanía	SERIE-5002	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+3	3	Cédula de Ciudadanía	SERIE-5003	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+4	4	Cédula de Ciudadanía	SERIE-5004	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+5	5	Cédula de Ciudadanía	SERIE-5005	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+6	6	Cédula de Ciudadanía	SERIE-5006	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+7	7	Cédula de Ciudadanía	SERIE-5007	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+8	8	Cédula de Ciudadanía	SERIE-5008	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+9	9	Cédula de Ciudadanía	SERIE-5009	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+10	10	Cédula de Ciudadanía	SERIE-5010	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+11	11	Cédula de Ciudadanía	SERIE-5011	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+12	12	Cédula de Ciudadanía	SERIE-5012	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+13	13	Cédula de Ciudadanía	SERIE-5013	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+15	15	Cédula de Ciudadanía	SERIE-5015	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+16	16	Cédula de Ciudadanía	SERIE-5016	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+17	17	Cédula de Ciudadanía	SERIE-5017	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+18	18	Cédula de Ciudadanía	SERIE-5018	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+19	19	Cédula de Ciudadanía	SERIE-5019	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+20	20	Cédula de Ciudadanía	SERIE-5020	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+21	21	Cédula de Ciudadanía	SERIE-5021	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+22	22	Cédula de Ciudadanía	SERIE-5022	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+23	23	Cédula de Ciudadanía	SERIE-5023	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+24	24	Cédula de Ciudadanía	SERIE-5024	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+25	25	Cédula de Ciudadanía	SERIE-5025	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+26	26	Cédula de Ciudadanía	SERIE-5026	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+27	27	Cédula de Ciudadanía	SERIE-5027	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+28	28	Cédula de Ciudadanía	SERIE-5028	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+29	29	Cédula de Ciudadanía	SERIE-5029	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+30	30	Cédula de Ciudadanía	SERIE-5030	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+31	31	Cédula de Ciudadanía	SERIE-5031	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+32	32	Cédula de Ciudadanía	SERIE-5032	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+33	33	Cédula de Ciudadanía	SERIE-5033	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+34	34	Cédula de Ciudadanía	SERIE-5034	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+35	35	Cédula de Ciudadanía	SERIE-5035	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+36	36	Cédula de Ciudadanía	SERIE-5036	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+37	37	Cédula de Ciudadanía	SERIE-5037	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+38	38	Cédula de Ciudadanía	SERIE-5038	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+39	39	Cédula de Ciudadanía	SERIE-5039	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+40	40	Cédula de Ciudadanía	SERIE-5040	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+41	41	Cédula de Ciudadanía	SERIE-5041	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+42	42	Cédula de Ciudadanía	SERIE-5042	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+43	43	Cédula de Ciudadanía	SERIE-5043	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+44	44	Cédula de Ciudadanía	SERIE-5044	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+45	45	Cédula de Ciudadanía	SERIE-5045	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+46	46	Cédula de Ciudadanía	SERIE-5046	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+47	47	Cédula de Ciudadanía	SERIE-5047	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+48	48	Cédula de Ciudadanía	SERIE-5048	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+49	49	Cédula de Ciudadanía	SERIE-5049	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+50	50	Cédula de Ciudadanía	SERIE-5050	2026-04-21	2036-01-01	activo	Registro inicial exitoso
+14	14	Cédula de Ciudadanía	SERIE-5014	2026-04-21	2036-01-01	vencido	Registro inicial exitoso
+\.
+
+
+--
+-- TOC entry 3379 (class 0 OID 16422)
+-- Dependencies: 219
+-- Data for Name: mesas_votacion; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.mesas_votacion (id, id_zona, numero_mesa, capacidad) FROM stdin;
+1	1	1	400
+2	2	1	400
+3	3	1	400
+4	4	1	400
+5	5	1	400
+6	6	1	400
+7	7	1	400
+8	8	1	400
+9	9	1	400
+10	10	1	400
+11	11	1	400
+12	12	1	400
+13	13	1	400
+14	14	1	400
+15	15	1	400
+16	16	1	400
+17	17	1	400
+18	18	1	400
+19	19	1	400
+20	20	1	400
+21	21	1	400
+22	22	1	400
+23	23	1	400
+24	24	1	400
+25	25	1	400
+26	26	1	400
+27	27	1	400
+28	28	1	400
+29	29	1	400
+30	30	1	400
+31	31	1	400
+32	32	1	400
+33	33	1	400
+34	34	1	400
+35	35	1	400
+36	36	1	400
+37	37	1	400
+38	38	1	400
+39	39	1	400
+40	40	1	400
+41	41	1	400
+42	42	1	400
+43	43	1	400
+44	44	1	400
+45	45	1	400
+46	46	1	400
+47	47	1	400
+48	48	1	400
+49	49	1	400
+50	50	1	400
+51	18	12	300
+\.
+
+
+--
+-- TOC entry 3377 (class 0 OID 16410)
+-- Dependencies: 217
+-- Data for Name: zonas_votacion; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.zonas_votacion (id, id_ciudad, nombre_zona, puesto_votacion, direccion) FROM stdin;
+1	4	Zona 1	Puesto Educativo 1	Calle 11
+2	4	Zona 2	Puesto Educativo 2	Calle 12
+3	4	Zona 3	Puesto Educativo 3	Calle 13
+4	4	Zona 4	Puesto Educativo 4	Calle 14
+5	4	Zona 5	Puesto Educativo 5	Calle 15
+6	4	Zona 6	Puesto Educativo 6	Calle 16
+7	4	Zona 7	Puesto Educativo 7	Calle 17
+8	4	Zona 8	Puesto Educativo 8	Calle 18
+9	4	Zona 9	Puesto Educativo 9	Calle 19
+10	4	Zona 10	Puesto Educativo 10	Calle 20
+11	4	Zona 11	Puesto Educativo 11	Calle 21
+12	4	Zona 12	Puesto Educativo 12	Calle 22
+13	4	Zona 13	Puesto Educativo 13	Calle 23
+14	4	Zona 14	Puesto Educativo 14	Calle 24
+15	4	Zona 15	Puesto Educativo 15	Calle 25
+16	4	Zona 16	Puesto Educativo 16	Calle 26
+17	4	Zona 17	Puesto Educativo 17	Calle 27
+18	4	Zona 18	Puesto Educativo 18	Calle 28
+19	4	Zona 19	Puesto Educativo 19	Calle 29
+20	4	Zona 20	Puesto Educativo 20	Calle 30
+21	4	Zona 21	Puesto Educativo 21	Calle 31
+22	4	Zona 22	Puesto Educativo 22	Calle 32
+23	4	Zona 23	Puesto Educativo 23	Calle 33
+24	4	Zona 24	Puesto Educativo 24	Calle 34
+25	4	Zona 25	Puesto Educativo 25	Calle 35
+26	4	Zona 26	Puesto Educativo 26	Calle 36
+27	4	Zona 27	Puesto Educativo 27	Calle 37
+28	4	Zona 28	Puesto Educativo 28	Calle 38
+29	4	Zona 29	Puesto Educativo 29	Calle 39
+30	4	Zona 30	Puesto Educativo 30	Calle 40
+31	4	Zona 31	Puesto Educativo 31	Calle 41
+32	4	Zona 32	Puesto Educativo 32	Calle 42
+33	4	Zona 33	Puesto Educativo 33	Calle 43
+34	4	Zona 34	Puesto Educativo 34	Calle 44
+35	4	Zona 35	Puesto Educativo 35	Calle 45
+36	4	Zona 36	Puesto Educativo 36	Calle 46
+37	4	Zona 37	Puesto Educativo 37	Calle 47
+38	4	Zona 38	Puesto Educativo 38	Calle 48
+39	4	Zona 39	Puesto Educativo 39	Calle 49
+40	4	Zona 40	Puesto Educativo 40	Calle 50
+41	4	Zona 41	Puesto Educativo 41	Calle 51
+42	4	Zona 42	Puesto Educativo 42	Calle 52
+43	4	Zona 43	Puesto Educativo 43	Calle 53
+44	4	Zona 44	Puesto Educativo 44	Calle 54
+45	4	Zona 45	Puesto Educativo 45	Calle 55
+46	4	Zona 46	Puesto Educativo 46	Calle 56
+47	4	Zona 47	Puesto Educativo 47	Calle 57
+48	4	Zona 48	Puesto Educativo 48	Calle 58
+49	4	Zona 49	Puesto Educativo 49	Calle 59
+50	4	Zona 50	Puesto Educativo 50	Calle 60
+\.
+
+
+--
+-- TOC entry 3398 (class 0 OID 0)
+-- Dependencies: 220
+-- Name: ciudadanos_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.ciudadanos_id_seq', 52, true);
+
+
+--
+-- TOC entry 3399 (class 0 OID 0)
+-- Dependencies: 214
+-- Name: ciudades_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.ciudades_id_seq', 12, true);
+
+
+--
+-- TOC entry 3400 (class 0 OID 0)
+-- Dependencies: 224
+-- Name: departamentos_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.departamentos_id_seq', 33, true);
+
+
+--
+-- TOC entry 3401 (class 0 OID 0)
+-- Dependencies: 222
+-- Name: documentos_expedidos_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.documentos_expedidos_id_seq', 50, true);
+
+
+--
+-- TOC entry 3402 (class 0 OID 0)
+-- Dependencies: 218
+-- Name: mesas_votacion_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.mesas_votacion_id_seq', 51, true);
+
+
+--
+-- TOC entry 3403 (class 0 OID 0)
+-- Dependencies: 216
+-- Name: zonas_votacion_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.zonas_votacion_id_seq', 50, true);
+
+
+--
+-- TOC entry 3216 (class 2606 OID 16443)
+-- Name: ciudadanos ciudadanos_numero_documento_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos
+    ADD CONSTRAINT ciudadanos_numero_documento_key UNIQUE (numero_documento);
+
+
+--
+-- TOC entry 3218 (class 2606 OID 16441)
+-- Name: ciudadanos ciudadanos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos
+    ADD CONSTRAINT ciudadanos_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3208 (class 2606 OID 16408)
+-- Name: ciudades ciudades_codigo_dane_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudades
+    ADD CONSTRAINT ciudades_codigo_dane_key UNIQUE (codigo_dane);
+
+
+--
+-- TOC entry 3210 (class 2606 OID 16406)
+-- Name: ciudades ciudades_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudades
+    ADD CONSTRAINT ciudades_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3224 (class 2606 OID 16473)
+-- Name: departamentos departamentos_codigo_dane_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.departamentos
+    ADD CONSTRAINT departamentos_codigo_dane_key UNIQUE (codigo_dane);
+
+
+--
+-- TOC entry 3226 (class 2606 OID 16471)
+-- Name: departamentos departamentos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.departamentos
+    ADD CONSTRAINT departamentos_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3220 (class 2606 OID 16458)
+-- Name: documentos_expedidos documentos_expedidos_numero_serie_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.documentos_expedidos
+    ADD CONSTRAINT documentos_expedidos_numero_serie_key UNIQUE (numero_serie);
+
+
+--
+-- TOC entry 3222 (class 2606 OID 16456)
+-- Name: documentos_expedidos documentos_expedidos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.documentos_expedidos
+    ADD CONSTRAINT documentos_expedidos_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3214 (class 2606 OID 16428)
+-- Name: mesas_votacion mesas_votacion_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.mesas_votacion
+    ADD CONSTRAINT mesas_votacion_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3212 (class 2606 OID 16415)
+-- Name: zonas_votacion zonas_votacion_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.zonas_votacion
+    ADD CONSTRAINT zonas_votacion_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3230 (class 2606 OID 16444)
+-- Name: ciudadanos ciudadanos_id_mesa_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos
+    ADD CONSTRAINT ciudadanos_id_mesa_fkey FOREIGN KEY (id_mesa) REFERENCES public.mesas_votacion(id);
+
+
+--
+-- TOC entry 3231 (class 2606 OID 16459)
+-- Name: documentos_expedidos documentos_expedidos_id_ciudadano_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.documentos_expedidos
+    ADD CONSTRAINT documentos_expedidos_id_ciudadano_fkey FOREIGN KEY (id_ciudadano) REFERENCES public.ciudadanos(id);
+
+
+--
+-- TOC entry 3227 (class 2606 OID 16474)
+-- Name: ciudades fk_ciudad_departamento; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudades
+    ADD CONSTRAINT fk_ciudad_departamento FOREIGN KEY (id_departamento) REFERENCES public.departamentos(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 3229 (class 2606 OID 16429)
+-- Name: mesas_votacion mesas_votacion_id_zona_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.mesas_votacion
+    ADD CONSTRAINT mesas_votacion_id_zona_fkey FOREIGN KEY (id_zona) REFERENCES public.zonas_votacion(id);
+
+
+--
+-- TOC entry 3228 (class 2606 OID 16416)
+-- Name: zonas_votacion zonas_votacion_id_ciudad_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.zonas_votacion
+    ADD CONSTRAINT zonas_votacion_id_ciudad_fkey FOREIGN KEY (id_ciudad) REFERENCES public.ciudades(id);
+
+
+-- Completed on 2026-04-23 10:28:38
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict Taxvxfcgeel1URZa5NQkEqwof091MIW07wLE9EPBm9ZSAXehiBVb9RrVeki6h6G
+
